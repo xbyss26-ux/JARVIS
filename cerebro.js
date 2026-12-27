@@ -22,7 +22,7 @@ const Cerebro = {
         "Content-Type": "application/json",
         "Authorization": "Bearer " + this.llave
       },
-      body: JSON.stringify({ model: "llama-3.3-70b-versatile", messages: mensajes })
+      body: JSON.stringify({ model: "openai/gpt-oss-120b", messages: mensajes })
     });
 
     const data = await r.json();
