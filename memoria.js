@@ -12,6 +12,7 @@ const Memoria = {
        "/databases/(default)/documents/jarvis/Luis?key=" + firebaseConfig.apiKey,
 
   datos: { historial: [], usuario: {}, recuerdos: [] },
+  cargado: false,
 
   async cargar() {
     try {
@@ -24,28 +25,30 @@ const Memoria = {
       this.datos.usuario.colorFavorito = f.colorFavorito?.stringValue || "";
       this.datos.recuerdos = (f.recuerdos?.arrayValue?.values || []).map(v => v.stringValue);
       this.datos.historial = JSON.parse(f.historialJson?.stringValue || "[]");
-      alert("FIREBASE DICE: " + texto.substring(0, 600));
+      this.cargado = true;
     } catch (e) {
       alert("ERROR MEMORIA: " + e.message);
     }
   },
 
   async guardar() {
-    if (!this.datos.usuario.Nombre) return;
+    if (!this.cargado) return;
     const ultimo = this.datos.recuerdos[this.datos.recuerdos.length - 1] || "";
-    const cuerpo = {
-      fields: {
-        Nombre: { stringValue: this.datos.usuario.Nombre || "Luis" },
-        colorFavorito: { stringValue: this.datos.usuario.colorFavorito || "" },
-        ultimoRecuerdo: { stringValue: ultimo },
-        recuerdos: { arrayValue: { values: this.datos.recuerdos.map(t => ({ stringValue: t })) } },
-        historialJson: { stringValue: JSON.stringify(this.datos.historial) }
-      }
+    const fields = {
+      Nombre: { stringValue: this.datos.usuario.Nombre || "Luis" },
+      ultimoRecuerdo: { stringValue: ultimo },
+      recuerdos: { arrayValue: { values: this.datos.recuerdos.map(t => ({ stringValue: t })) } },
+      historialJson: { stringValue: JSON.stringify(this.datos.historial) }
     };
-    await fetch(this.url, {
+    if (this.datos.usuario.colorFavorito) {
+      fields.colorFavorito = { stringValue: this.datos.usuario.colorFavorito };
+    }
+    const mascara = Object.keys(fields)
+      .map(c => "updateMask.fieldPaths=" + c).join("&");
+    await fetch(this.url + "&" + mascara, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cuerpo)
+      body: JSON.stringify({ fields })
     });
   },
 
