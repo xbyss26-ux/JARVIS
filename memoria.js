@@ -24,7 +24,7 @@ const Memoria = {
       this.datos.usuario.colorFavorito = f.colorFavorito?.stringValue || "";
       this.datos.recuerdos = (f.recuerdos?.arrayValue?.values || []).map(v => v.stringValue);
       this.datos.historial = JSON.parse(f.historialJson?.stringValue || "[]");
-      alert("Memoria OK. Color leido: " + this.datos.usuario.colorFavorito);
+      alert("FIREBASE DICE: " + texto.substring(0, 600));
     } catch (e) {
       alert("ERROR MEMORIA: " + e.message);
     }
