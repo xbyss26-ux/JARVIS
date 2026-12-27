@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+  body{background:#050a12;color:#cfefff;font-family:sans-serif;margin:0;display:flex;flex-direction:column;height:100vh}
+  #chat{flex:1;overflow-y:auto;padding:16px}
+  .msg{margin:10px 0;padding:10px 14px;border-radius:14px;max-width:85%;line-height:1.4;white-space:pre-wrap}
+  .yo{background:#0b3b5c;margin-left:auto}
+  .jarvis{background:#0a1f33;border:1px solid #00d4ff55}
+  #barra{display:flex;padding:12px}
+  input{flex:1;padding:14px;border-radius:24px;border:1px solid #00d4ff;background:#0a1f33;color:white;font-size:16px;outline:none}
+</style>
+</head>
+<body>
+<div id="chat"></div>
+<div id="barra"><input id="texto" placeholder="Háblale a Jarvis y dale Enter..."></div>
+
+<script src="memoria.js"></script>
+<script src="cerebro.js"></script>
+<script>
+const chat = document.getElementById('chat');
+const texto = document.getElementById('texto');
+
+function pintar(t, clase) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + clase;
+  d.textContent = t;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+pintar('Sistemas en línea, señor. ¿En qué le ayudo?', 'jarvis');
+
+texto.addEventListener('keydown', async e => {
+  if (e.key !== 'Enter' || !texto.value.trim()) return;
+  const pregunta = texto.value;
+  texto.value = '';
+  pintar(pregunta, 'yo');
+  const pensando = pintar('Pensando...', 'jarvis');
+  try {
+    pensando.textContent = await Cerebro.pensar(pregunta);
+  } catch (err) {
+    pensando.textContent = 'Error, señor: ' + err.message;
+  }
+  chat.scrollTop = chat.scrollHeight;
+});
+</script>
+</body>
+</html>
