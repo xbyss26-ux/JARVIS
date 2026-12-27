@@ -1,0 +1,60 @@
+name: Crear APK JARVIS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Instalar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Preparar carpeta www y meter llaves secretas
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        run: |
+          mkdir -p www
+          cp index.html cerebro.js memoria.js www/
+          sed -i "s|__GROQ_API_KEY__|$GROQ_API_KEY|g" www/cerebro.js
+          sed -i "s|__FIREBASE_API_KEY__|$FIREBASE_API_KEY|g" www/memoria.js
+
+      - name: Instalar Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@latest @capacitor/cli@latest @capacitor/android@latest
+
+      - name: Crear proyecto APK
+        run: |
+          npx cap init JARVIS com.jarvis.app --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Dar permiso de internet
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          grep -q "android.permission.INTERNET" $MANIFEST || sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' $MANIFEST
+
+      - name: Compilar APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
